@@ -4,7 +4,13 @@ require 'conexion.php';
 if (!isset($_SESSION['usuario'])) { header("Location: login.php"); exit(); }
 
 $busqueda = isset($_GET['q']) ? trim($_GET['q']) : '';
-$sql = "SELECT p.*, c.nombre AS categoria_nombre FROM productos p JOIN categorias c ON p.categoria_id = c.id";
+
+// Consulta con JOIN para traer la categoría y el nombre del productor
+$sql = "SELECT p.*, c.nombre AS categoria_nombre, u.nombre AS productor_nombre 
+        FROM productos p 
+        INNER JOIN categorias c ON p.categoria_id = c.id 
+        LEFT JOIN usuarios u ON p.productor_id = u.id";
+
 if ($busqueda !== '') {
     $sql .= " WHERE p.nombre LIKE '%$busqueda%'";
 }
@@ -29,7 +35,8 @@ $resultado = $conexion->query($sql);
                     <li><a href="mis_pedidos.php">🛒 Mis pedidos</a></li>
                     <li><a href="carrito.php">🛍️ Carrito</a></li>
                     <li><a href="favoritos.php">❤️ Favoritos</a></li>
-                    <li><a href="chat.php">💬 Chat</a></li>
+                    <!-- ENLACE CORREGIDO A MENSAJES -->
+                    <li><a href="mensaje_cliente.php">💬 Mensajes</a></li>
                     <li><a href="perfil.php">👤 Mi perfil</a></li>
                 </ul>
             </nav>
@@ -56,11 +63,17 @@ $resultado = $conexion->query($sql);
                 <?php if ($resultado && $resultado->num_rows > 0): ?>
                     <?php while($prod = $resultado->fetch_assoc()): ?>
                         <div class="producto-card">
-                            <img src="<?php echo !empty($prod['imagen']) ? $prod['imagen'] : 'https://via.placeholder.com/400'; ?>" alt="<?php echo $prod['nombre']; ?>">
+                            <img src="<?php echo !empty($prod['imagen']) ? htmlspecialchars($prod['imagen']) : 'https://via.placeholder.com/400'; ?>" alt="<?php echo htmlspecialchars($prod['nombre']); ?>">
                             <div class="producto-info">
-                                <h4><?php echo $prod['nombre']; ?></h4>
+                                <h4><?php echo htmlspecialchars($prod['nombre']); ?></h4>
                                 <div class="precio">$<?php echo number_format($prod['precio'], 2); ?></div>
-                                <div class="unidad" style="margin-bottom:10px;"><?php echo $prod['categoria_nombre']; ?></div>
+                                <div class="unidad" style="margin-bottom:5px;"><?php echo htmlspecialchars($prod['categoria_nombre']); ?></div>
+                                
+                                <!-- NOMBRE DEL PRODUCTOR -->
+                                <div style="font-size: 12px; color: var(--cafe-grisaceo); margin-bottom: 10px;">
+                                    👨‍🌾 Vendedor: <strong><?php echo !empty($prod['productor_nombre']) ? htmlspecialchars($prod['productor_nombre']) : 'Legado'; ?></strong>
+                                </div>
+                                
                                 <a href="detalle.php?id=<?php echo $prod['id']; ?>" class="btn btn-secundario btn-bloque" style="text-decoration:none;">Ver detalle</a>
                             </div>
                         </div>

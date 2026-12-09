@@ -9,10 +9,11 @@ if (!isset($_SESSION['usuario'])) {
 }
 $nombre_usuario = $_SESSION['usuario'];
 
-// Consultamos solo los 4 productos más recientes para el Dashboard
-$sql = "SELECT p.*, c.nombre AS categoria_nombre 
+// Consultamos los 4 productos más recientes e incluimos el nombre del productor
+$sql = "SELECT p.*, c.nombre AS categoria_nombre, u.nombre AS productor_nombre 
         FROM productos p 
         INNER JOIN categorias c ON p.categoria_id = c.id 
+        LEFT JOIN usuarios u ON p.productor_id = u.id
         ORDER BY p.id DESC LIMIT 4";
 $resultado = $conexion->query($sql);
 ?>
@@ -36,7 +37,7 @@ $resultado = $conexion->query($sql);
                     <li><a href="mis_pedidos.php">🛒 Mis pedidos</a></li>
                     <li><a href="carrito.php">🛍️ Carrito</a></li>
                     <li><a href="favoritos.php">❤️ Favoritos</a></li>
-                    <li><a href="chat.php">💬 Chat</a></li>
+                    <li><a href="mensaje_cliente.php">💬 Mensajes</a></li>
                     <li><a href="perfil.php">👤 Mi perfil</a></li>
                 </ul>
             </nav>
@@ -94,9 +95,14 @@ $resultado = $conexion->query($sql);
                                 <div class="producto-info">
                                     <h4><?php echo htmlspecialchars($producto['nombre']); ?></h4>
                                     <div class="precio">$<?php echo number_format($producto['precio'], 2); ?></div>
-                                    <div class="unidad" style="margin-bottom:10px;"><?php echo htmlspecialchars($producto['categoria_nombre']); ?></div>
+                                    <div class="unidad" style="margin-bottom:5px;"><?php echo htmlspecialchars($producto['categoria_nombre']); ?></div>
                                     
-                                    <!-- Botón actualizado para ir al detalle del producto -->
+                                    <!-- AQUÍ ESTÁ EL NOMBRE DEL PRODUCTOR -->
+                                    <div style="font-size: 12px; color: var(--cafe-grisaceo); margin-bottom: 10px;">
+                                        👨‍🌾 Vendedor: <strong><?php echo !empty($producto['productor_nombre']) ? htmlspecialchars($producto['productor_nombre']) : 'Legado'; ?></strong>
+                                    </div>
+
+                                    <!-- Botón para ir al detalle del producto -->
                                     <a href="detalle.php?id=<?php echo $producto['id']; ?>" class="btn btn-primario btn-bloque" style="text-decoration:none;">Ver / Comprar</a>
                                 </div>
                             </div>
